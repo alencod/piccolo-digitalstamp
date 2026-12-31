@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piccolo DigitalStamp</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f5f0e8;color:#30251e;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px 7%;display:flex;justify-content:space-between;
+ align-items:center;background:#fffaf3;border-bottom:1px solid #e8ded0;
+}
+.logo{font-family:Georgia,serif;font-size:27px;font-weight:bold}
+.logo span{color:#a46b43}
+nav button,.btn{
+ border:0;background:#543827;color:white;padding:12px 19px;
+ border-radius:25px;cursor:pointer;font-weight:bold;
+}
+main{max-width:950px;margin:45px auto;padding:20px}
+.hero{text-align:center;margin-bottom:35px}
+.hero h1{font: bold 42px Georgia,serif;margin-bottom:10px}
+.hero p{color:#827366}
+.panel{
+ background:#fffaf3;border:1px solid #e9dfd2;border-radius:22px;
+ padding:28px;margin-bottom:22px;box-shadow:0 8px 30px #4c34200c;
+}
+.tabs{display:flex;gap:10px;justify-content:center;margin:25px 0}
+.tabs button{
+ border:1px solid #d8c8b7;background:transparent;
+ padding:12px 22px;border-radius:25px;cursor:pointer;color:#543827
+}
+.tabs button.active{background:#543827;color:white}
+.stamps{
+ display:grid;grid-template-columns:repeat(5,1fr);
+ gap:14px;margin:25px auto;max-width:430px
+}
+.stamp{
+ aspect-ratio:1;border:2px dashed #cbb8a4;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;
+ font-size:25px;color:#cbb8a4;background:#f8f2e9
+}
+.stamp.filled{background:#6c4833;color:white;border:2px solid #6c4833}
+.progress{height:9px;background:#e9dfd2;border-radius:10px;overflow:hidden}
+.progress div{height:100%;background:#a46b43;width:0%}
+.center{text-align:center}
+.small{font-size:13px;color:#938477}
+input{
+ width:100%;padding:14px;border:1px solid #d8c8b7;
+ border-radius:12px;margin:8px 0 15px;font-size:16px
+}
+.hidden{display:none}
+button:disabled{opacity:.5;cursor:not-allowed}
+footer{text-align:center;padding:30px;color:#938477;font-size:12px}
+@media(max-width:600px){
+ main{margin:20px auto;padding:14px}
+ .hero h1{font-size:32px}
+ .panel{padding:20px}
+ .stamps{gap:9px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">PICCOLO<span>.</span></div>
+ <nav><button onclick="showMode('customer')">Meine Karte</button></nav>
+</header>
+
+<main>
+ <section class="hero">
+  <p>DEIN LIEBLINGSCAFÉ. DEINE BELohnUNG.</p>
+  <h1>Ein bisschen Piccolo,<br>ein bisschen Glück.</h1>
+  <p>Deine digitale Treuekarte – immer dabei.</p>
+ </section>
+
+ <div class="tabs">
+  <button id="customerTab" class="active"
+   onclick="showMode('customer')">Kundenbereich</button>
+  <button id="merchantTab"
+   onclick="showMode('merchant')">Händlerbereich</button>
+ </div>
+
+ <section id="customer" class="panel">
+  <p class="small">DEINE DIGITALE STEMPELKARTE</p>
+  <h2 style="font-family:Georgia,serif">Hallo, Piccolo-Fan ☕</h2>
+  <p class="small">PICCOLO · RHEIN-GALERIE · LUDWIGSHAFEN</p>
+  <div class="stamps" id="stampGrid"></div>
+  <div class="center">
+   <h2 id="count">0 von 10 Stempeln</h2>
+   <div class="progress"><div id="bar"></div></div>
+   <p id="reward">Noch 10 Stempel bis zu deinem Gratisgetränk.</p>
+   <p class="small">Deine Treue wird belohnt.</p>
+  </div>
+ </section>
+
+ <section id="merchant" class="panel hidden">
+  <p class="small">PICCOLO · VERWALTUNG</p>
+  <h2 style="font-family:Georgia,serif">Händler-Dashboard</h2>
+  <p>Demo-Verwaltung der Kundenstempelkarte.</p>
+  <label>Kundenname</label>
+  <input id="customerName" value="Piccolo Testkunde">
+  <div class="center">
+   <h2 id="merchantCount">0 / 10 Stempel</h2>
+   <button class="btn" onclick="addStamp()">+ Stempel vergeben</button>
+   <button class="btn" style="background:#a58a77"
+    onclick="removeStamp()">Stempel zurücknehmen</button>
+  </div>
+  <p class="small center" id="message">
+   Dies ist zunächst eine lokale Demo.
+  </p>
+ </section>
+
+ <section class="panel center">
+  <h3 style="font-family:Georgia,serif">Dein Piccolo-Moment.</h3>
+  <p class="small">Zollhof 5 · 67061 Ludwigshafen am Rhein</p>
+ </section>
+</main>
+
+<footer>
+ PICCOLO DIGITALSTAMP · DEMO VERSION 1.0
+</footer>
+
+<script>
+let stamps = Number(localStorage.getItem("piccolo_stamps") || 0);
+
+function save(){
+ stamps=Math.max(0,Math.min(10,stamps));
+ localStorage.setItem("piccolo_stamps",stamps);
+ render();
+}
+function render(){
+ const grid=document.getElementById("stampGrid");
+ grid.innerHTML="";
+ for(let i=0;i<10;i++){
+  const el=document.createElement("div");
+  el.className="stamp"+(i<stamps?" filled":"");
+  el.textContent=i<stamps?"☕":"·";
+  grid.appendChild(el);
+ }
+ document.getElementById("count").textContent=stamps+" von 10 Stempeln";
+ document.getElementById("merchantCount").textContent=stamps+" / 10 Stempel";
+ document.getElementById("bar").style.width=(stamps*10)+"%";
+ document.getElementById("reward").textContent=
+ stamps===10?"🎉 Glückwunsch! Dein Gratisgetränk ist erreicht.":
+ "Noch "+(10-stamps)+" Stempel bis zu deinem Gratisgetränk.";
+}
+function addStamp(){
+ if(stamps>=10){
+  document.getElementById("message").textContent="Belohnung erreicht!";
+  return;
+ }
+ stamps++;save();
+ document.getElementById("message").textContent="Demo-Stempel hinzugefügt!";
+}
+function removeStamp(){
+ if(stamps>0)stamps--;
+ save();
+ document.getElementById("message").textContent="Demo-Stempel zurückgenommen.";
+}
+function showMode(mode){
+ document.getElementById("customer").classList.toggle("hidden",mode!=="customer");
+ document.getElementById("merchant").classList.toggle("hidden",mode!=="merchant");
+ document.getElementById("customerTab").classList.toggle("active",mode==="customer");
+ document.getElementById("merchantTab").classList.toggle("active",mode==="merchant");
+}
+render();
+</script>
+</body>
+</html>
